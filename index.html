@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Comercializadora Nubex — App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 14px 18px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .brand img { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 6px; padding: 4px; }
+    main { max-width: 1000px; margin: 18px auto; padding: 0 14px; display: grid; gap: 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #0f172a; color: #fff; border: none; cursor: pointer; }
+    button.secondary { background: #334155; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    .badge { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: #e2e8f0; color: #0f172a; }
+    @media print { .no-print { display: none; } body { background: #fff; } .card { border: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="./logo.png" alt="Logo Comercializadora Nubex" />
+      <div>
+        <strong>Comercializadora Nubex ca</strong><br />
+        <small>Valencia / Carabobo · TLF: 0412.143.32.11 · productosnubex@gmail.com</small>
+      </div>
+    </div>
+    <span id="sync-status" class="badge">Conectando...</span>
+  </header>
+
+  <main>
+    <section class="card no-print">
+      <h3>Configuración Supabase (1 sola vez por dispositivo)</h3>
+      <div class="row">
+        <input id="sb-url" placeholder="Project URL (https://xxxx.supabase.co)" style="min-width:260px" />
+        <input id="sb-key" placeholder="Anon key" style="min-width:260px" />
+        <button id="save-config">Guardar y sincronizar</button>
+        <button id="sync-now" class="secondary">Sincronizar ahora</button>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h3>1. Productos (Manual o CSV: sku,name,presentation_type,price_usd,stock)</h3>
+      <div class="row">
+        <input id="p-sku" placeholder="SKU" />
+        <input id="p-name" placeholder="Nombre del artículo" />
+        <select id="p-pres">
+          <option value="litro_granel">litro a granel</option>
+          <option value="galon">galón</option>
+          <option value="litro_mayor">litro al mayor</option>
+          <option value="unidad">unidad</option>
+          <option value="media_docena">media docena</option>
+          <option value="docena">docena</option>
+          <option value="bulto">bulto</option>
+        </select>
+        <input id="p-price" type="number" step="0.01" placeholder="Precio USD" />
+        <input id="p-stock" type="number" step="0.01" placeholder="Stock" />
+        <button id="add-product">Guardar producto</button>
+        <input id="csv-file" type="file" accept=".csv" />
+      </div>
+      <table>
+        <thead><tr><th>SKU</th><th>Producto</th><th>Presentación</th><th>USD</th><th>Stock</th></tr></thead>
+        <tbody id="products-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <img src="./logo.png" alt="Logo" style="height:36px;vertical-align:middle;margin-right:8px" />
+          <strong>Comercializadora Nubex ca</strong> — Valencia / Carabobo · 0412.143.32.11 · productosnubex@gmail.com
+        </div>
+        <button class="no-print secondary" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <h3>2. Nueva Cotización / Nota de Entrega</h3>
+      <div class="row no-print">
+        <input id="q-client" placeholder="Cliente" />
+        <select id="q-product"></select>
+        <select id="q-pres">
+          <option value="litro_granel">litro a granel</option>
+          <option value="galon">galón</option>
+          <option value="litro_mayor">litro al mayor</option>
+          <option value="unidad">unidad</option>
+          <option value="media_docena">media docena</option>
+          <option value="docena">docena</option>
+          <option value="bulto">bulto</option>
+        </select>
+        <input id="q-qty" type="number" step="0.01" value="1" style="width:90px" />
+        <label><input id="q-iva" type="checkbox" /> Agregar IVA (16%)</label>
+        <button id="add-item">Agregar ítem</button>
+      </div>
+      <table>
+        <thead><tr><th>Producto</th><th>Presentación</th><th>Cant.</th><th>P. Unit USD</th><th>Total USD</th><th class="no-print"></th></tr></thead>
+        <tbody id="draft-body"></tbody>
+      </table>
+      <p id="totals-line">Subtotal: $0.00 USD | IVA: $0.00 USD | Total: $0.00 USD</p>
+      <div class="row no-print">
+        <button id="save-quote">Guardar Cotización (Correlativo auto)</button>
+        <button id="convert-note" class="secondary">Emitir Nota de Entrega</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>3. Historial Sincronizado (Cotizaciones y Notas de Entrega)</h3>
+      <table>
+        <thead><tr><th>Número</th><th>Tipo</th><th>Cliente</th><th>IVA</th><th>Total USD</th><th>Estado</th></tr></thead>
+        <tbody id="docs-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
